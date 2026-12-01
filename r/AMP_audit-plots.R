@@ -2,7 +2,7 @@
 # Project: NESP 5.6 - South-west Corner Report
 # Task:    Survey-effort pie chart overlays (national + network level),
 #          one set per method family (BRUV, UVC, ROV, drop camera, BOSS)
-# Author:  Abbey Gibbons
+# Author:  Abbey Gibbons & Annika Leunig
 # Date:    September 2026
 #
 # Outputs (plots/network/spatial/AMP_audit/):
@@ -38,6 +38,7 @@ library(scales)
 library(janitor)
 library(ggforce)
 library(patchwork)
+library(googlesheets4)
 sf_use_s2(TRUE)
 data_dir <- "data/south-west network"
 audit_root       <- "plots/network/spatial/AMP_audit"
@@ -162,7 +163,8 @@ marine_parks_state <- marine_parks %>%
 # 2. LOAD AND TIDY THE SURVEY-EFFORT SPREADSHEET
 # ==============================================================================
 
-survey_raw <- read_csv(file.path(data_dir, "amp_data_sheet_-_data.csv"))
+survey_raw <- read_sheet("https://docs.google.com/spreadsheets/d/15-5CGq0HbOeFH1ZV9Ab-86JrKMHQneoMiOhLwwwoBE0/edit?usp=sharing",
+                         sheet = "data", col_types = "c")
 survey <- survey_raw %>%
   rename(network = Network, amp = `Australian Marine Park`,
          platform = Platform, design = `Survey design standards*`,
@@ -174,7 +176,7 @@ survey <- survey_raw %>%
   select(network, amp, platform, design, sites_n)
 clean_amp_name <- function(x) {
   x %>%
-    str_remove(" \\(eastern arm\\)| \\(western arm\\)| \\(offshore\\)| \\(on shelf\\)") %>%
+    str_remove(" \\(eastern arm\\)| \\(western arm\\)| \\(offshore\\)| \\(on shelf\\)| \\(continental shelf\\)") %>%
     str_remove(" Marine Park$")
 }
 name_fixes <- c(
